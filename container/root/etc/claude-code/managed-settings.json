@@ -1,16 +1,6 @@
 {
-  "sandbox": {
-    "enabled": true,
-    "autoAllowBashIfSandboxed": true
-  },
-  "env": {
-    "GOPATH": "/tmp/claude/go",
-    "GOCACHE": "/tmp/claude/cache/go-build",
-    "XDG_CACHE_HOME": "/tmp/claude/cache"
-  },
   "permissions": {
     "allow": [
-      "Read(/tmp/claude)",
       "WebSearch",
       "WebFetch(domain:docs.redhat.com)",
       "WebFetch(domain:issues.redhat.com)",

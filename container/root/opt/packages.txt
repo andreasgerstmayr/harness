@@ -3,9 +3,13 @@ procps-ng
 wget2
 @development-tools
 jq
+socat
+bubblewrap
 gh
 ShellCheck
 golang
 golangci-lint
 python3
 python3-pip
+nodejs-npm
+kubernetes1.35-client

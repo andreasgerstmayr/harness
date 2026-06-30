@@ -1,0 +1,21 @@
+FROM registry.fedoraproject.org/fedora:44
+
+COPY root/opt/packages.txt /opt/packages.txt
+RUN dnf install -y $(cat /opt/packages.txt) && dnf clean all
+
+ARG UID=1000
+ARG GID=1000
+RUN groupadd -g "${GID}" agent && useradd -u "${UID}" -g "${GID}" agent
+
+USER agent
+ENV PATH=/home/agent/.local/bin:/usr/local/bin:/usr/bin
+ARG VERSION=stable
+RUN curl -fsSL --proto-redir '-all,https' --tlsv1.3 https://claude.ai/install.sh | bash -s "${VERSION}"
+
+USER root
+COPY root/ /
+
+USER agent
+WORKDIR /home/agent/work
+ENV CLAUDE_CODE_USE_VERTEX=1 CLOUD_ML_REGION=global DISABLE_AUTOUPDATER=1
+ENTRYPOINT ["/opt/entrypoint.sh"]
