@@ -20,5 +20,5 @@ When the user provides a git repository URL, clone the user's fork into `~/work/
      1. Clone the fork: `git clone https://github.com/andreasgerstmayr/<repo>.git ~/work/<owner>/<repo>`
      2. `cd ~/work/<owner>/<repo>`
      3. Add the upstream remote: `git remote add upstream <original-url>`
-     4. Change the origin remote URL to SSH: `git remote set-url origin git@github.com:andreasgerstmayr/<repo>.git`
+     4. Fetch upstream and fast-forward the main branch: `git fetch upstream && git merge --ff-only upstream/main` (use `master` if the default branch is `master`).
 4. Confirm the current branch, latest commit, and configured remotes to the user.

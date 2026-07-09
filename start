@@ -10,13 +10,12 @@ proj_name="$(basename "${PWD}")"
 vertex_default_project="$(sed -n -e 's/project = \(.*\)/\1/' -e T -e p ~/.config/gcloud/configurations/config_default)"
 
 log "Building container image..."
-podman build -t agent:latest --pull=newer --build-arg UID="$(id -ru)" --build-arg GID="$(id -rg)" "$(dirname "${0}")/container"
+podman build -t agent:latest --build-arg UID="$(id -ru)" --build-arg GID="$(id -rg)" "$(dirname "${0}")/container"
 
 log "Initializing state..."
 mkdir -p state/claude state/cache/go state/cache/npm
 [ -e state/claude.json ] || echo "{}" > state/claude.json
 mkdir -p work
-cp skills/CLAUDE.md work/CLAUDE.md
 
 log "Starting Claude Code..."
 exec podman run -it --tz=local \
@@ -36,4 +35,5 @@ exec podman run -it --tz=local \
     -v "${PWD}/state/cache/npm:/home/agent/.npm:z" \
     -v "${PWD}/work:/home/agent/work:z" \
     -v "${PWD}/skills:/home/agent/.claude/skills:z,ro" \
+    -v "${PWD}/skills/CLAUDE.md:/home/agent/work/CLAUDE.md:z,ro" \
     localhost/agent:latest --dangerously-skip-permissions "$@"
