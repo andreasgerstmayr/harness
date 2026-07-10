@@ -1,0 +1,39 @@
+#!/bin/bash
+
+set -e
+
+blue=$'\033[1;34m'
+reset=$'\033[0m'
+log() { echo "${blue}==>${reset} $1"; }
+
+SCRIPT_DIR="$(dirname "$(realpath "${BASH_SOURCE[0]}")")"
+vertex_default_project="$(sed -n -e 's/project = \(.*\)/\1/' -e T -e p ~/.config/gcloud/configurations/config_default)"
+
+log "Building container image..."
+podman build -t agent:latest --build-arg UID="$(id -ru)" --build-arg GID="$(id -rg)" "${SCRIPT_DIR}/container"
+
+log "Initializing state..."
+mkdir -p "${SCRIPT_DIR}/state/claude" "${SCRIPT_DIR}/state/cache/go" "${SCRIPT_DIR}/state/cache/npm"
+[ -e "${SCRIPT_DIR}/state/claude.json" ] || echo "{}" > "${SCRIPT_DIR}/state/claude.json"
+mkdir -p "${SCRIPT_DIR}/work"
+
+log "Starting Claude Code..."
+exec podman run -it --tz=local \
+    --name="agent" --rm \
+    --env "ANTHROPIC_VERTEX_PROJECT_ID=${vertex_default_project}" \
+    --env COLORTERM \
+    --userns=keep-id \
+    --security-opt 'unmask=/proc/*' \
+    --security-opt label=type:container_engine_t \
+    --log-driver=none \
+    --network=host \
+    -v ~/.config/gcloud:/home/agent/.config/gcloud:z,ro \
+    -v ~/.kube:/home/agent/.kube:z,ro \
+    -v "${SCRIPT_DIR}/state/claude.json:/home/agent/.claude.json:z" \
+    -v "${SCRIPT_DIR}/state/claude:/home/agent/.claude:z" \
+    -v "${SCRIPT_DIR}/state/cache/go:/home/agent/go:z" \
+    -v "${SCRIPT_DIR}/state/cache/npm:/home/agent/.npm:z" \
+    -v "${SCRIPT_DIR}/work:/home/agent/work:z" \
+    -v "${SCRIPT_DIR}/skills:/home/agent/.claude/skills:z,ro" \
+    -v "${SCRIPT_DIR}/skills/CLAUDE.md:/home/agent/work/CLAUDE.md:z,ro" \
+    localhost/agent:latest --dangerously-skip-permissions "$@"
